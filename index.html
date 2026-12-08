@@ -1,10 +1,9 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CABI-SEA Student Progress</title>
-<meta name="description" content="Daily check-ins and the race to defense for CABI-SEA students.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,98 +11,695 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CABI-SEA">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{--green:#4C8C4A;--bg:#F3F6F2;--ink:#18221F;--muted:#5E6B66}
-  @media (prefers-color-scheme:dark){:root{--bg:#111716;--ink:#E8EEEA;--muted:#9AA8A2}}
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
-  #frameWrap{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-  iframe{display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
-  iframe.ready{opacity:1}
-  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:1.5rem}
-  #splash img{width:96px;height:96px;border-radius:22px}
-  #splash h1{margin:0;font-size:1.4rem}
-  #splash p{margin:0;color:var(--muted)}
-  .spin{width:28px;height:28px;border:3px solid rgba(0,0,0,.12);border-top-color:var(--green);border-radius:50%;animation:s 0.9s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  #splash.hide{display:none}
-  #install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--ink);color:var(--bg);
-    border-radius:14px;padding:.75rem 2.6rem .75rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.95rem;display:none}
-  #install b{display:block;margin-bottom:.15rem}
-  #install button.x{position:absolute;top:.4rem;right:.5rem;background:none;border:0;color:inherit;font-size:1.3rem;cursor:pointer;padding:.2rem .4rem}
-  #install button.go{margin-top:.5rem;background:var(--green);color:#fff;border:0;border-radius:8px;padding:.5rem 1rem;font-weight:600;font-size:.95rem;cursor:pointer}
-  #offline{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:6;background:#C2410C;color:#fff;
-    border-radius:999px;padding:.35rem .9rem;font-size:.9rem;display:none}
+:root{
+  --edge:108px; --bib:108px;
+  --bg:#F3F6F2; --surface:#FFFFFF; --ink:#18221F; --muted:#5E6B66; --line:#D9E0DB;
+  --track:#B23A2B; --lane-line:rgba(255,255,255,.75); --grass:#4C8C4A; --pace:#F5C518;
+  --accent:#1F6FEB; --good:#2E8B57; --warn:#C2410C; --chip:#EEF2EE; --stuck:#FFF4D6; --stuck-ink:#6B4A00;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111716; --surface:#1A2220; --ink:#E8EEEA; --muted:#9AA8A2; --line:#2B3633;
+    --track:#80291F; --lane-line:rgba(255,255,255,.45); --grass:#2F5E30;
+    --accent:#6EA8FF; --good:#5CCB8A; --warn:#FF9A5C; --chip:#24302D; --stuck:#3A3016; --stuck-ink:#F5D98A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111716; --surface:#1A2220; --ink:#E8EEEA; --muted:#9AA8A2; --line:#2B3633;
+  --track:#80291F; --lane-line:rgba(255,255,255,.45); --grass:#2F5E30;
+  --accent:#6EA8FF; --good:#5CCB8A; --warn:#FF9A5C; --chip:#24302D; --stuck:#3A3016; --stuck-ink:#F5D98A; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",Barlow,sans-serif;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
+h1{font-weight:800;font-size:clamp(2.2rem,6vw,3.6rem);line-height:.95}
+.sub{color:var(--muted);margin:.35rem 0 0}
+.count{display:flex;align-items:baseline;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.6rem 1rem}
+.count b{font:800 2.6rem/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.count span{color:var(--muted);line-height:1.2}
+
+/* track */
+.stadium{background:var(--grass);border-radius:22px;padding:14px}
+.bands{position:relative;display:flex;height:26px;margin:0 64px 6px 44px;gap:3px}
+.band{background:rgba(0,0,0,.22);color:#fff;border-radius:5px;font:700 .82rem/26px "Barlow Condensed",sans-serif;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;min-width:0}
+.track{position:relative;background:var(--track);border-radius:12px;overflow:hidden}
+.lane{position:relative;height:58px;border-bottom:2px solid var(--lane-line);display:flex;align-items:center}
+.lane:last-of-type{border-bottom:0}
+.lane-no{width:44px;flex:none;text-align:center;color:rgba(255,255,255,.85);font:800 1.5rem/1 "Barlow Condensed",sans-serif}
+.run{position:relative;flex:1;height:100%;margin-right:64px}
+.bib{position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--p) * (100% - 108px));width:108px;
+  background:#fff;color:#18221F;border-radius:6px;padding:3px 6px 4px 8px;box-shadow:0 2px 0 rgba(0,0,0,.25);
+  transition:left .9s cubic-bezier(.2,.8,.2,1);border-left:6px solid var(--c)}
+.bib .nm{font:700 .95rem/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bib .pc{font:500 .72rem/1.1 Barlow,sans-serif;color:#4A5753}
+.bib .place{position:absolute;top:-8px;right:-8px;background:var(--c);color:#fff;border-radius:50%;width:22px;height:22px;
+  display:grid;place-items:center;font:800 .78rem/1 "Barlow Condensed",sans-serif;border:2px solid #fff}
+.finish{position:absolute;top:0;bottom:0;right:0;width:64px;background:repeating-conic-gradient(#fff 0 25%,#18221F 0 50%) 0 0/16px 16px}
+.pace{position:absolute;top:0;bottom:0;width:0;border-left:3px dashed var(--pace);z-index:1;pointer-events:none}
+.track-foot{display:flex;justify-content:space-between;color:#fff;font:700 .85rem/1 "Barlow Condensed",sans-serif;margin:8px 0 0 44px}
+.track-foot .pf{color:var(--pace)}
+.empty-track{color:#fff;padding:2rem 1rem;text-align:center}
+.bib .pen{position:absolute;bottom:-9px;right:-6px;background:#C62828;color:#fff;border-radius:4px;padding:1px 4px;font:700 .7rem/1.2 "Barlow Condensed",sans-serif;border:2px solid #fff}
+.bib .flag{position:absolute;top:-10px;left:-12px;font-size:1rem;line-height:1}
+.warn{border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem;border:1px solid var(--line)}
+.warn.yellow{background:#FFF6CC;color:#5A4500;border-color:#F0D54A}
+.warn.red{background:#FFE3E0;color:#7A1A12;border-color:#F2A39A}
+.warn.nudge{background:var(--chip)}
+.warn b{font-family:"Barlow Condensed",sans-serif;font-size:1.2rem}
+.flags{margin-top:1.5rem}
+.flags h3{font-size:1.4rem;margin-bottom:.5rem}
+.flagrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.flagrow .who{font-weight:600;min-width:9rem}
+.miss{display:inline-flex;align-items:center;gap:.3rem;background:var(--chip);border-radius:999px;padding:.1rem .3rem .1rem .65rem;font-size:.85rem}
+.miss button{border:0;background:var(--surface);border-radius:999px;padding:.1rem .5rem;cursor:pointer;font-size:.8rem}
+.late{font-size:.75rem;background:var(--chip);border-radius:4px;padding:0 .3rem;margin-left:.3rem}
+.lane-pace{position:absolute;top:6px;bottom:6px;width:0;border-left:3px dashed var(--pace);margin-left:calc(var(--bib) / 2);pointer-events:none}
+.tl{margin-top:1rem;border-top:1px solid var(--line);padding-top:.7rem}
+.tl summary{cursor:pointer;font-weight:600}
+.tl .two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 0}
+.tl textarea{min-height:6.5rem}
+.roster details{width:100%}
+.roster summary{cursor:pointer;display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+.roster li{display:block}
+
+/* sections */
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin:2.5rem 0 1rem}
+h2{font-size:2rem;line-height:1}
+.daynav{display:flex;align-items:center;gap:.4rem}
+.daynav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.daynav button:disabled{opacity:.35;cursor:default}
+.daynav .d{min-width:9.5rem;text-align:center;font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem}
+.note{color:var(--muted)}
+
+/* my check-in */
+.mine{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.5rem;border-top:6px solid var(--c)}
+@media (max-width:760px){.mine{grid-template-columns:1fr}}
+.field{margin-bottom:.85rem}
+label.small,.small{display:block;font-size:.88rem;color:var(--muted);margin-bottom:.25rem}
+textarea,input[type=text],input[type=date]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:.5rem .65rem}
+textarea{min-height:3.2rem;resize:vertical}
+.moods{display:flex;gap:.4rem;flex-wrap:wrap}
+.moods button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:.3rem .75rem;cursor:pointer}
+.moods button[aria-pressed="true"]{border-color:var(--c);background:var(--c);color:#fff}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:8px;padding:.6rem 1.1rem;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:.3rem .65rem;font-size:.85rem}
+.btn.danger{background:transparent;color:var(--warn);border:1px solid var(--line);padding:.3rem .65rem;font-size:.85rem}
+.saved{font-size:.88rem;color:var(--muted)}
+.cp h3{font-size:1.15rem;margin:.6rem 0 .2rem}
+.cp h3:first-child{margin-top:0}
+.cp ul{list-style:none;margin:0;padding:0}
+.cp label{display:flex;gap:.55rem;align-items:center;padding:.18rem 0;cursor:pointer}
+.cp input{accent-color:var(--c);width:18px;height:18px;flex:none}
+.cp .proposal{color:var(--muted);padding:.18rem 0}
+.mystats{display:flex;gap:1.2rem;margin-bottom:.8rem}
+.mystats b{display:block;font:800 1.8rem/1 "Barlow Condensed",sans-serif}
+.mystats span{font-size:.82rem;color:var(--muted)}
+
+/* feed */
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;border-left:6px solid var(--c)}
+.entry-h{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.entry-h .nm{font:700 1.3rem/1.1 "Barlow Condensed",sans-serif}
+.entry-h .meta{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.entry dl{margin:.5rem 0 0}
+.entry dt{font-size:.8rem;color:var(--muted);margin-top:.45rem}
+.entry dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.entry .stuck{background:var(--stuck);color:var(--stuck-ink);border-radius:8px;padding:.4rem .6rem;margin-top:.55rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.status{font-size:.85rem;margin-top:.5rem}
+.status.ahead{color:var(--good)}.status.behind{color:var(--warn)}.status.on{color:var(--muted)}
+.dots{display:flex;gap:3px;margin-top:.6rem}
+.dot{flex:1;height:7px;border-radius:3px;background:var(--chip)}
+.dot.on{background:var(--c)}
+.missing{margin-top:1rem;color:var(--muted)}
+.missing span{display:inline-block;background:var(--chip);color:var(--ink);border-radius:999px;padding:.15rem .7rem;margin:.2rem .25rem 0 0;font-size:.9rem}
+
+details.settings{margin-top:2.5rem}
+details.settings summary{cursor:pointer;font:700 1.4rem/1 "Barlow Condensed",sans-serif}
+.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem;margin-top:1rem}
+.set-grid textarea{min-height:9rem}
+.roster{list-style:none;padding:0;margin:0}
+.roster li{display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--line)}
+.hint{font-size:.85rem;color:var(--muted);margin:.35rem 0 0}
+
+@media (max-width:600px){
+  :root{--edge:84px;--bib:84px}
+  .bib{width:84px;left:calc(var(--p) * (100% - 84px))}
+  .bib .pc{display:none}
+  .run{margin-right:40px}.finish{width:40px}.bands{margin-right:40px}
+}
+@media (prefers-reduced-motion:reduce){.bib{transition:none}}
+</style>
+<style>
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;gap:.4rem;padding:.6rem 0;margin-bottom:1rem;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1;min-width:max-content;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.55rem 1rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .badge{display:inline-block;min-width:1.3em;padding:0 .35em;margin-left:.35rem;border-radius:999px;background:var(--warn);color:#fff;font-size:.75rem;line-height:1.4}
+.login{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media (max-width:760px){.login{grid-template-columns:1fr}}
+select,input[type=password],input[type=number]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:.55rem .65rem}
+.err{color:var(--warn);font-size:.9rem;min-height:1.2em;margin:.4rem 0 0}
+.org-bar{margin-top:2.5rem;text-align:center}
+.who-bar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.8rem;font-size:.9rem;color:var(--muted)}
+.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
+.big-done{background:var(--good);color:#fff;border-radius:12px;padding:1rem;margin-bottom:1rem;font-weight:600}
+.form-panel{max-width:680px}
+.form-panel textarea{min-height:4.2rem;font-size:1rem}
+.btn.full{width:100%;padding:.85rem;font-size:1.05rem}
+.subpanel{margin-top:1rem}
+.subpanel>summary{cursor:pointer;font:700 1.3rem/1.2 "Barlow Condensed",sans-serif;padding:.2rem 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:.3rem 0 .8rem}
+.seg button{flex:1;border:0;background:var(--bg);padding:.6rem;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button.pass[aria-pressed="true"]{background:var(--good);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media (max-width:480px){.grid2{grid-template-columns:1fr}}
+/* team */
+.team-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:.8rem}
+.summary-line{color:var(--muted)}
+.trow{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;margin-bottom:.6rem}
+.trow>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(8rem,1.4fr) repeat(5,minmax(0,1fr));gap:.5rem;align-items:center;padding:.75rem 1rem}
+.trow>summary::-webkit-details-marker{display:none}
+.trow .nm{font:700 1.25rem/1.1 "Barlow Condensed",sans-serif}
+.cell{font-size:.92rem}
+.cell small{display:block;color:var(--muted);font-size:.75rem}
+.cell.ok{color:var(--good);font-weight:600}.cell.no{color:var(--warn);font-weight:600}
+.trow-body{padding:0 1rem 1rem;border-top:1px solid var(--line)}
+.hist{list-style:none;margin:.5rem 0 0;padding:0}
+.hist li{padding:.6rem 0;border-bottom:1px dashed var(--line)}
+.hist .hd{font-weight:600;font-size:.9rem}
+.hist .hd .late{font-weight:400}
+.hist p{margin:.15rem 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem}
+.thead{display:grid;grid-template-columns:minmax(8rem,1.4fr) repeat(5,minmax(0,1fr));gap:.5rem;padding:0 1rem .3rem 1.4rem;font-size:.78rem;color:var(--muted)}
+@media (max-width:760px){
+  .thead{display:none}
+  .trow>summary{grid-template-columns:1fr 1fr 1fr}
+  .trow .nm{grid-column:1/-1}
+}
+.en-badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:4px;padding:0 .3rem;margin-left:.2rem}
+.en-badge.p{background:#2E8B57;color:#fff}.en-badge.n{background:#E5E7EB;color:#374151}
 </style>
 </head>
 <body>
-<div id="splash">
-  <img src="icon-192.png" alt="">
-  <h1>CABI-SEA Student Progress</h1>
-  <div class="spin" aria-hidden="true"></div>
-  <p id="splashMsg">Loading the race…</p>
-</div>
-<div id="frameWrap"><iframe id="app" title="CABI-SEA Student Progress" allow="clipboard-write"></iframe></div>
-<div id="offline" role="status">You’re offline. Check-ins need internet.</div>
-<div id="install" role="dialog" aria-label="Install the app">
-  <button class="x" id="instX" aria-label="Close">×</button>
-  <div id="instText"></div>
+<div class="wrap">
+  <header class="top">
+    <div><h1 id="title">Road to Defense</h1><p class="sub" id="sub"></p></div>
+    <div class="count"><b id="daysLeft">–</b><span id="daysLabel">days to<br>the finish line</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="me" id="tabMe">✍️ My check-in</button>
+    <button role="tab" data-tab="race">🏃 Race</button>
+    <button role="tab" data-tab="team" id="tabTeam">👥 Team</button>
+    <button role="tab" data-tab="settings" id="tabSet" hidden>⚙️ Settings</button>
+  </nav>
+
+  <!-- MY CHECK-IN -->
+  <section data-panel="me">
+    <div id="mine"><p class="note">Loading…</p></div>
+  </section>
+
+  <!-- RACE -->
+  <section data-panel="race" hidden>
+    <div class="stadium">
+      <div class="bands" id="bands"></div>
+      <div class="track" id="track"><div class="empty-track">Loading the race…</div></div>
+      <div class="track-foot"><span>Proposal passed ✓</span><span class="pf">┆ Yellow line: where each student should be today</span><span>Own defense day 🏁</span></div>
+    </div>
+    <p class="hint" style="margin-top:.8rem">Runners move forward with every checkpoint finished, including passing the English exam (<span class="en-badge p">EN ✓</span>). Missed check-ins add a time penalty (<span style="color:#C62828;font-weight:700">−1</span>) that pushes a runner back.</p>
+    <div class="flags panel" id="flags" hidden></div>
+  </section>
+
+  <!-- TEAM -->
+  <section data-panel="team" hidden>
+    <div class="team-head">
+      <div><h2>Team</h2><div class="summary-line" id="teamSum"></div></div>
+      <div class="daynav"><button id="prevDay" aria-label="Previous day">‹</button><span class="d" id="dayLabel"></span><button id="nextDay" aria-label="Next day">›</button></div>
+    </div>
+    <p class="hint" style="margin:-.3rem 0 .8rem">Tap a student to read their check-in and past logs.</p>
+    <div class="thead"><span>Student</span><span>Check-in</span><span>Progress</span><span>English</span><span>Flags</span><span>Defense</span></div>
+    <div id="team"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-panel="settings" hidden>
+  <div class="panel" id="settings">
+    <h2>Race settings</h2>
+    <div class="set-grid">
+      <div>
+        <label class="small" for="sTitle">Race name</label><input type="text" id="sTitle" maxlength="60">
+        <label class="small" for="sStart" style="margin-top:.8rem">Default start date</label><input type="date" id="sStart">
+        <label class="small" for="sDef" style="margin-top:.8rem">Default defense day</label><input type="date" id="sDef">
+        <p class="hint">Defaults for new runners. Open a student below to change their own dates, checkpoints, English result or PIN.</p>
+      </div>
+      <div id="groupEdit"></div>
+      <div><span class="small">Runners</span><ul class="roster" id="roster"></ul></div>
+    </div>
+    <h3 style="font-size:1.3rem;margin-top:1.5rem">Flags & penalties</h3>
+    <div class="set-grid" style="margin-top:.5rem">
+      <div>
+        <label class="row" style="gap:.5rem"><input type="checkbox" id="rWeekend"> Weekends count as check-in days</label>
+        <label class="small" for="rPct" style="margin-top:.8rem">Time penalty per missed day (% of the track)</label><input type="text" inputmode="decimal" id="rPct">
+        <label class="small" for="rClear" style="margin-top:.8rem">On-time streak that clears one penalty (days)</label><input type="text" inputmode="numeric" id="rClear">
+      </div>
+      <div>
+        <label class="small" for="rLate">A late check-in (after 10 am the next day) counts as</label>
+        <select id="rLate"><option value="0">On time, no penalty</option><option value="0.5">Half a missed day</option><option value="1">A full missed day</option></select>
+        <label class="small" for="rRedAt" style="margin-top:.8rem">Red flag at this many penalty points</label><input type="text" inputmode="numeric" id="rRedAt">
+      </div>
+      <div>
+        <label class="small" for="rYText">🟨 Yellow flag message</label><textarea id="rYText" maxlength="200" style="min-height:4rem"></textarea>
+        <label class="small" for="rRText" style="margin-top:.8rem">🟥 Red flag consequence</label><textarea id="rRText" maxlength="200" style="min-height:4rem"></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:1rem"><button class="btn" id="saveSettings">Save settings</button><button class="btn ghost" id="orgOut">Log out of organizer mode</button><span class="saved" id="setMsg"></span></div>
+  </div>
+  </section>
+
+  <div class="org-bar" id="orgBar"><button class="linkbtn" id="orgBtn">Organizer login</button></div>
 </div>
 
 <script>
-/* ===== The Google Apps Script web app this app opens ===== */
-const APP_URL = "https://script.google.com/macros/s/AKfycbx3_pta1eAG9KZrtctrxWWRabNXI5GTJldljs9K9JsZUcsn3xdSSFU7UmpqDYYbKuXWBA/exec";
-
 (function(){
-  const frame=document.getElementById("app"), splash=document.getElementById("splash");
-  const KEY="cabisea-me";
-  const get=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
-  const set=v=>{try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}};
+const DEFAULT_RULES={weekends:false,penaltyPct:2,clearStreak:5,late:0.5,redAt:3,yellowText:"You missed a check-in. Log today to stop the penalty clock.",redText:"Book a quick catch-up with your advisor this week."};
+const DEFAULT_CONFIG={title:"Road to Defense",start:"2026-12-01",defense:"2027-03-15",rules:DEFAULT_RULES,groups:[
+ {id:"exp",name:"Experiments",items:[{id:"e1",name:"Materials & setup ready"},{id:"e2",name:"Pilot / optimization"},{id:"e3",name:"Main experiments"},{id:"e4",name:"Repeats & validation"},{id:"e5",name:"Data analysis"},{id:"e6",name:"Figures & tables"}]},
+ {id:"ms",name:"Manuscript",items:[{id:"w1",name:"Outline"},{id:"w2",name:"Introduction"},{id:"w3",name:"Methods"},{id:"w4",name:"Results"},{id:"w5",name:"Discussion"},{id:"w6",name:"Abstract & references"},{id:"w7",name:"Advisor review"},{id:"w8",name:"Final revisions"}]},
+ {id:"def",name:"Defense prep",items:[{id:"d1",name:"Slides ready"},{id:"d2",name:"Mock defense"}]}]};
+const COLORS=["#1F6FEB","#E8A100","#2E9E6B","#8A4FD3","#D6336C","#0E9AA7","#F06D06","#5C6B7A","#B5179E","#3A7D44","#C0392B","#2C7BB6"];
+const MOODS=[["tough","😩 Tough"],["ok","😐 Okay"],["good","🙂 Good"],["fire","🔥 On fire"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fmt=(s,o)=>parse(s).toLocaleDateString(undefined,o||{weekday:"short",month:"short",day:"numeric"});
+const short=s=>fmt(s,{month:"short",day:"numeric"});
+const time=t=>new Date(t).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+const TODAY=ymd(new Date());
 
-  // The race page asks the app to remember who is logged in on this phone,
-  // because browsers often block storage inside embedded pages.
-  window.addEventListener("message",e=>{
-    if(!/(^|\.)googleusercontent\.com$|(^|\.)google\.com$/.test(new URL(e.origin).hostname))return;
-    const d=e.data||{};
-    if(d.type==="rtd-hello"&&e.source){e.source.postMessage({type:"rtd-me",me:get()},e.origin);}
-    if(d.type==="rtd-save"){set(d.me&&d.me.id?{id:String(d.me.id),pin:String(d.me.pin||"")}:null);}
-  });
+/* ---------- server ---------- */
+/* ===== Your Google Apps Script web app (the Google Sheet behind the race) ===== */
+const API_URL="https://script.google.com/macros/s/AKfycbx3_pta1eAG9KZrtctrxWWRabNXI5GTJldljs9K9JsZUcsn3xdSSFU7UmpqDYYbKuXWBA/exec";
+const api=(fn,...a)=>fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args:a}),redirect:"follow"})
+  .catch(()=>{throw new Error(navigator.onLine?"Couldn’t reach the server. Try again.":"No internet connection.")})
+  .then(r=>r.text()).then(t=>{let j;try{j=JSON.parse(t)}catch(e){throw new Error("The server needs updating (organizer: redeploy the Apps Script).")}if(!j.ok)throw new Error(j.error||"Something went wrong.");return j.result});
+const errText=e=>String((e&&e.message)||e||"Something went wrong.").replace(/^Exception:\s*/,"");
+const inApp=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+const tellApp=m=>{if(inApp)try{window.top.postMessage(m,"*")}catch(e){}};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==="rtd-me")tellApp({type:"rtd-save",me:v})},
+  del(k){try{localStorage.removeItem(k)}catch(e){}if(k==="rtd-me")tellApp({type:"rtd-save",me:null})}};
 
-  let shown=false;
-  const show=()=>{if(shown)return;shown=true;frame.classList.add("ready");splash.classList.add("hide")};
-  frame.addEventListener("load",()=>setTimeout(show,600));
-  setTimeout(()=>{if(!shown)document.getElementById("splashMsg").textContent="Still loading… check your internet connection."},12000);
-  frame.src=APP_URL;
+let config=DEFAULT_CONFIG,runners=[],excuses={},loaded=false;
+let meId=null,mePin=null,adminPin=null,isOrg=false,tab=null;
+let feedDay=TODAY,myDay=TODAY,draft=null,draftDay=null,writing=false;
+const savedMe=store.get("rtd-me");if(savedMe&&savedMe.id){meId=savedMe.id;mePin=savedMe.pin}
+try{const a=sessionStorage.getItem("rtd-admin");if(a){adminPin=a;isOrg=true}}catch(e){}
+// When opened inside the installed CABI-SEA app, the app remembers who is logged in on this phone.
+window.addEventListener("message",e=>{
+  if(!inApp||e.source!==window.top)return;const d=e.data||{};
+  if(d.type==="rtd-me"&&d.me&&d.me.id&&!meId){meId=String(d.me.id);mePin=String(d.me.pin||"");
+    try{localStorage.setItem("rtd-me",JSON.stringify({id:meId,pin:mePin}))}catch(x){}
+    if(loaded){if(!runners.find(r=>r.id===meId)){meId=null;mePin=null;store.del("rtd-me")}else{setTab(hasEntry(entryOf(me(),TODAY))?"race":"me",true);renderAll()}}}
+});
+if(inApp){tellApp({type:"rtd-hello"});if(meId)tellApp({type:"rtd-save",me:{id:meId,pin:mePin}})}
 
-  // offline notice
-  const off=document.getElementById("offline");
-  const upd=()=>{off.style.display=navigator.onLine?"none":"block"};
-  window.addEventListener("online",()=>{upd();if(!shown)location.reload()});window.addEventListener("offline",upd);upd();
+async function loadState(){
+  const s=JSON.parse(await api("getState"));
+  config=(s.config&&Array.isArray(s.config.groups))?s.config:DEFAULT_CONFIG;
+  excuses=s.excuses||{};
+  runners=(s.runners||[]).sort((a,b)=>(a.joined||0)-(b.joined||0));
+  if(meId&&!runners.find(r=>r.id===meId)){meId=null;mePin=null;store.del("rtd-me")}
+  loaded=true;
+  if(!tab)setTab(isOrg?"team":(me()&&hasEntry(entryOf(me(),TODAY))?"race":"me"),true);
+  renderAll();
+}
+const busy=()=>{const a=document.activeElement;return writing||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||!!document.querySelector(".tl[open]")};
 
-  // install helper
-  const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-  const box=document.getElementById("install"),txt=document.getElementById("instText");
-  let dismissed=false;try{dismissed=localStorage.getItem("cabisea-hide-install")==="1"}catch(e){}
-  document.getElementById("instX").onclick=()=>{box.style.display="none";try{localStorage.setItem("cabisea-hide-install","1")}catch(e){}};
-  const ua=navigator.userAgent;
-  const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  const inApp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
-  let deferred=null;
-  window.addEventListener("beforeinstallprompt",e=>{
-    e.preventDefault();deferred=e;
-    if(standalone||dismissed)return;
-    txt.innerHTML='<b>Install CABI-SEA on your phone</b>Open it from your home screen like any app.<br><button class="go" id="instGo">Install app</button>';
-    box.style.display="block";
-    document.getElementById("instGo").onclick=async()=>{box.style.display="none";deferred.prompt();await deferred.userChoice;deferred=null};
-  });
-  if(!standalone&&!dismissed){
-    if(inApp){txt.innerHTML='<b>Open in your browser to install</b>Tap ⋯ or the menu, then <b style="display:inline">Open in Safari / Chrome</b>.';box.style.display="block"}
-    else if(ios){txt.innerHTML='<b>Install CABI-SEA on your iPhone</b>Tap the Share button <span aria-hidden="true">⬆︎</span>, then <b style="display:inline">Add to Home Screen</b>.';box.style.display="block"}
+/* ---------- math ---------- */
+const groupsOf=r=>(r&&Array.isArray(r.groups)&&r.groups.length)?r.groups:config.groups;
+const itemsOf=r=>groupsOf(r).flatMap(g=>g.items);
+const eng=r=>(r&&r.english)||{};
+const engPassed=r=>eng(r).status==="passed";
+const total=r=>itemsOf(r).length+1;
+const doneCount=r=>itemsOf(r).filter(i=>r.done&&r.done[i.id]===true).length+(engPassed(r)?1:0);
+const progress=r=>doneCount(r)/total(r);
+const startOf=r=>(r&&r.start)||config.start, defOf=r=>(r&&r.defense)||config.defense;
+const daysTo=s=>Math.round((parse(s)-parse(TODAY))/864e5);
+function pace(r){const a=parse(startOf(r)),b=parse(defOf(r)),t=parse(TODAY);if(b<=a)return 1;return Math.min(1,Math.max(0,(t-a)/(b-a)))}
+const entryOf=(r,d)=>r.log&&r.log[d];
+const hasEntry=e=>!!(e&&(e.exp||e.ms||e.next||e.stuck||e.mood));
+function streak(r){let d=TODAY;if(!hasEntry(entryOf(r,d)))d=addDays(d,-1);let n=0;while(hasEntry(entryOf(r,d))){n++;d=addDays(d,-1)}return n}
+function standing(r){const diff=progress(r)-pace(r);if(diff>0.07)return["ahead","Out in front 🏃"];if(diff>=-0.07)return["on","Right on pace"];return["behind","Needs a push 💪"]}
+const rules=()=>Object.assign({},DEFAULT_RULES,config.rules||{});
+const isWeekend=d=>{const w=parse(d).getDay();return w===0||w===6};
+function isLate(e,d){const t=e.first||e.at;if(!t)return false;const lim=parse(addDays(d,1));lim.setHours(10,0,0,0);return t>lim.getTime()}
+const excused=(r,d)=>!!(excuses[r.id]&&excuses[r.id][d]);
+function penalty(r){
+  const R=rules();const joined=r.joined?ymd(new Date(r.joined)):TODAY;
+  let d=joined>startOf(r)?joined:startOf(r);const end=addDays(TODAY,-1);
+  let pts=0,run=0,missed=[];
+  while(d<=end){
+    if((R.weekends||!isWeekend(d))&&!excused(r,d)){
+      const e=entryOf(r,d);let m=0;
+      if(!hasEntry(e))m=1;else if(isLate(e,d))m=Number(R.late)||0;
+      if(m>0){pts+=m;run=0;missed.push({d,late:hasEntry(e)})}
+      else{run++;if(run>=R.clearStreak){run=0;if(pts>0)pts=Math.max(0,pts-1)}}
+    }
+    d=addDays(d,1);
   }
-  window.addEventListener("appinstalled",()=>{box.style.display="none"});
+  return {pts:Math.round(pts*10)/10,flag:pts>=R.redAt?"red":pts>0?"yellow":"",missed,toClear:pts>0?R.clearStreak-run:0};
+}
+const effective=r=>Math.max(0,progress(r)-penalty(r).pts*(Number(rules().penaltyPct)||0)/100);
+const flagIcon=f=>f==="red"?"🟥":f==="yellow"?"🟨":"";
+function places(){const arr=[...runners].sort((a,b)=>effective(b)-effective(a)||streak(b)-streak(a));const m={};let last=null,p=0;
+  arr.forEach((r,i)=>{const v=effective(r);if(v!==last){p=i+1;last=v}m[r.id]=p});return m}
+const me=()=>runners.find(r=>r.id===meId);
+const engText=r=>{const e=eng(r);if(e.status==="passed")return "Passed"+(e.score?" ("+e.score+")":"");return e.score?"Not yet · "+e.score+(e.target?" / "+e.target:""):"Not yet"};
 
-  if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+/* ---------- tabs ---------- */
+function setTab(t,quiet){
+  if(t==="settings"&&!isOrg)t="team";
+  tab=t;
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==t);
+  if(!quiet)window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);renderAll()});
+
+/* ---------- render ---------- */
+function renderAll(){renderHeader();renderTrack();renderMine();renderTeam();renderFlags();renderSettings()}
+function renderHeader(){
+  document.title="CABI-SEA Student Progress";$("title").textContent=config.title;
+  const defs=(runners.length?runners.map(defOf):[config.defense]).sort();
+  const up=defs.filter(d=>d>=TODAY);const nextDef=up[0]||defs[defs.length-1];const left=daysTo(nextDef);
+  $("daysLeft").textContent=Math.max(0,left);
+  $("daysLabel").innerHTML=left>0?(runners.length>1?"days to the<br>first defense":"days to<br>the finish line"):"race day<br>is here";
+  const same=defs[0]===defs[defs.length-1];
+  $("sub").textContent=same?"Defense day: "+fmt(defs[0],{month:"long",day:"numeric",year:"numeric"}):"Defenses: "+short(defs[0])+" to "+fmt(defs[defs.length-1],{month:"short",day:"numeric",year:"numeric"});
+  $("tabSet").hidden=!isOrg;$("orgBar").hidden=isOrg;
+  const r=me();const need=r&&!hasEntry(entryOf(r,TODAY))&&(rules().weekends||!isWeekend(TODAY));
+  $("tabMe").innerHTML="✍️ My check-in"+(need?`<span class="badge">!</span>`:"");
+  const missing=runners.filter(x=>!hasEntry(entryOf(x,TODAY))).length;
+  $("tabTeam").innerHTML="👥 Team"+(loaded&&runners.length?` <span style="font-weight:400">${runners.length-missing}/${runners.length}</span>`:"");
+}
+function renderTrack(){
+  const custom=runners.some(r=>Array.isArray(r.groups)&&r.groups.length);
+  $("bands").hidden=custom;
+  $("bands").innerHTML=config.groups.filter(g=>g.items.length).map(g=>`<span class="band" style="flex:${g.items.length}">${esc(g.name)}</span>`).join("")+`<span class="band" style="flex:1">English</span>`;
+  if(!loaded)return;
+  if(!runners.length){$("track").innerHTML=`<div class="empty-track">No runners yet. Join the race in “My check-in”.</div><div class="finish"></div>`;return}
+  const pl=places();
+  $("track").innerHTML=runners.map((r,i)=>{const pen=penalty(r),p=effective(r),n=doneCount(r),t=total(r),pv=pace(r);const checked=hasEntry(entryOf(r,TODAY));
+    return `<div class="lane"><span class="lane-no">${i+1}</span><div class="run">
+      <div class="lane-pace" style="left:calc(${pv} * (100% - var(--bib)))" aria-hidden="true"></div>
+      <div class="bib" style="--p:${p};--c:${esc(r.color)}" title="${esc(r.name)}: ${n} of ${t} checkpoints · English: ${esc(engText(r))} · defense ${short(defOf(r))}">
+        <span class="place">${pl[r.id]}</span>${pen.flag?`<span class="flag">${flagIcon(pen.flag)}</span>`:""}${pen.pts?`<span class="pen">−${pen.pts}</span>`:""}
+        <div class="nm">${esc(r.name)}</div><div class="pc">${checked?"✓":"💤"} 🏁 ${short(defOf(r))}<span class="en-badge ${engPassed(r)?"p":"n"}">EN${engPassed(r)?" ✓":""}</span></div></div></div></div>`}).join("")+`<div class="finish" aria-hidden="true"></div>`;
+}
+
+function renderMine(){
+  const box=$("mine");
+  if(!loaded)return;
+  const r=me();
+  if(!r){
+    if(box.contains(document.activeElement))return;
+    const opts=runners.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+    box.innerHTML=`<div class="panel login">
+      ${runners.length?`<div><h3 style="font-size:1.5rem">I’ve already joined</h3><p class="note" style="margin:.2rem 0 .8rem">Pick your name and enter your PIN.</p>
+        <label class="small" for="sWho">Your name</label><select id="sWho">${opts}</select>
+        <label class="small" for="sPin" style="margin-top:.6rem">PIN</label><input type="password" id="sPin" inputmode="numeric" maxlength="4" autocomplete="current-password">
+        <button class="btn full" id="sBtn" style="margin-top:.9rem">That’s me</button><p class="err" id="sErr"></p>
+        <p class="hint">Forgot your PIN? Ask your advisor to reset it.</p></div>`:""}
+      <div><h3 style="font-size:1.5rem">New here? Join the race</h3><p class="note" style="margin:.2rem 0 .8rem">You only do this once.</p>
+        <label class="small" for="jName">Your name</label><input type="text" id="jName" maxlength="40">
+        <label class="small" for="jDef" style="margin-top:.6rem">Your defense date</label><input type="date" id="jDef" value="${esc(config.defense)}">
+        <label class="small" for="jPin" style="margin-top:.6rem">Choose a 4-digit PIN to check in with</label><input type="password" id="jPin" inputmode="numeric" maxlength="4" autocomplete="new-password">
+        <button class="btn full" id="jBtn" style="margin-top:.9rem">Join</button><p class="err" id="jErr"></p></div></div>`;
+    $("jBtn").onclick=join;$("jPin").addEventListener("keydown",e=>{if(e.key==="Enter")join()});
+    if($("sBtn")){$("sBtn").onclick=signIn;$("sPin").addEventListener("keydown",e=>{if(e.key==="Enter")signIn()})}
+    return;
+  }
+  const ae=document.activeElement;
+  if(ae&&box.contains(ae)&&(ae.closest(".tl")||ae.closest("#engBox")||(ae.tagName==="TEXTAREA"&&draftDay===myDay)))return;
+  const openSubs=[...box.querySelectorAll("details[data-sub]")].filter(d=>d.open).map(d=>d.dataset.sub);
+  const sv=entryOf(r,myDay)||{};
+  if(draftDay!==myDay||!draft){draft={exp:sv.exp||"",ms:sv.ms||"",next:sv.next||"",stuck:sv.stuck||"",mood:sv.mood||""};draftDay=myDay}
+  const st=standing(r),pen=penalty(r),R=rules();let warn="";
+  if(pen.flag==="red")warn=`<div class="warn red"><b>🟥 Red flag: ${pen.pts} penalty point${pen.pts===1?"":"s"}</b><br>${esc(R.redText)}<br><small>Check in on time ${pen.toClear} day${pen.toClear===1?"":"s"} in a row to clear one point.</small></div>`;
+  else if(pen.flag==="yellow")warn=`<div class="warn yellow"><b>🟨 Yellow flag: ${pen.pts} penalty point${pen.pts===1?"":"s"}</b><br>${esc(R.yellowText)}<br><small>${pen.toClear} more on-time day${pen.toClear===1?"":"s"} in a row clears one point.</small></div>`;
+  const doneToday=myDay===TODAY&&hasEntry(sv);
+  const e=eng(r);
+  box.innerHTML=`<div class="form-panel">
+    <div class="who-bar"><span>Hi <b style="color:var(--ink)">${esc(r.name)}</b> · ${doneCount(r)}/${total(r)} checkpoints · 🔥 ${streak(r)} · place ${places()[r.id]} · <span class="status ${st[0]}" style="margin:0">${st[1]}</span></span><button class="linkbtn" id="switchMe">Not you?</button></div>
+    ${warn}${doneToday?`<div class="big-done">✓ You’re checked in for today. You can still edit it below.</div>`:""}
+    <div class="panel" style="border-top:6px solid ${esc(r.color)}">
+      <div class="row" style="justify-content:space-between;margin-bottom:.7rem"><h2 style="font-size:1.6rem">${myDay===TODAY?"Today":fmt(myDay)}</h2>
+        <div class="daynav"><button id="myPrev" aria-label="Previous day">‹</button><button id="myNext" aria-label="Next day" ${myDay>=TODAY?"disabled":""}>›</button></div></div>
+      <div class="field"><label class="small" for="fExp">🧪 What did you do on your experiments?</label><textarea id="fExp" data-f="exp" maxlength="1000" placeholder="e.g. Ran batch 3, recorded readings for samples A–D">${esc(draft.exp)}</textarea></div>
+      <div class="field"><label class="small" for="fMs">✍️ What did you write or edit in your manuscript?</label><textarea id="fMs" data-f="ms" maxlength="1000" placeholder="e.g. Drafted 2 pages of Methods">${esc(draft.ms)}</textarea></div>
+      <div class="field"><label class="small" for="fNext">➡️ Plan for tomorrow</label><textarea id="fNext" data-f="next" maxlength="500">${esc(draft.next)}</textarea></div>
+      <div class="field"><label class="small" for="fStuck">🚧 Stuck on anything? (optional)</label><textarea id="fStuck" data-f="stuck" maxlength="500">${esc(draft.stuck)}</textarea></div>
+      <div class="field"><span class="small">How was the day?</span><div class="moods">${MOODS.map(m=>`<button type="button" data-mood="${m[0]}" aria-pressed="${draft.mood===m[0]}">${m[1]}</button>`).join("")}</div></div>
+      <button class="btn full" id="saveLog">${hasEntry(sv)?"Update my log":"Check in ✓"}</button>
+      <p class="saved" id="logMsg" style="text-align:center;margin:.5rem 0 0">${sv.at?"Last saved "+time(sv.at):""}</p>
+    </div>
+
+    <details class="panel subpanel" data-sub="cp"><summary>✅ My checkpoints · ${doneCount(r)-(engPassed(r)?1:0)}/${itemsOf(r).length}</summary>
+      <div class="cp" style="margin-top:.6rem"><div class="proposal">✓ Proposal passed</div>`+
+      groupsOf(r).map(g=>`<h3>${esc(g.name)}</h3><ul>`+g.items.map(i=>`<li><label><input type="checkbox" data-cp="${esc(i.id)}" ${r.done&&r.done[i.id]===true?"checked":""}>${esc(i.name)}</label></li>`).join("")+`</ul>`).join("")+
+      tlEditor(r,"me","Change my dates or checkpoints")+`</div></details>
+
+    <details class="panel subpanel" data-sub="en" id="engBox"><summary>🇬🇧 English exam · ${esc(engText(r))}</summary>
+      ${engForm(r,"me")}</details>
+  </div>`;
+  openSubs.forEach(k=>{const d=box.querySelector(`details[data-sub="${k}"]`);if(d)d.open=true});
+  box.querySelectorAll("textarea[data-f]").forEach(t=>t.addEventListener("input",()=>{draft[t.dataset.f]=t.value}));
+  box.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>{draft.mood=draft.mood===b.dataset.mood?"":b.dataset.mood;
+    box.querySelectorAll("[data-mood]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.mood===draft.mood))});
+  $("saveLog").onclick=saveLog;
+  $("myPrev").onclick=()=>{myDay=addDays(myDay,-1);draftDay=null;renderMine()};
+  $("myNext").onclick=()=>{if(myDay<TODAY){myDay=addDays(myDay,1);draftDay=null;renderMine()}};
+  $("switchMe").onclick=()=>{meId=null;mePin=null;store.del("rtd-me");draft=null;renderAll()};
+  box.querySelectorAll("[data-cp]").forEach(c=>c.onchange=()=>toggleCp(c,c.dataset.cp,c.checked));
+  wireTl(box,r);wireEng(box,r);
+}
+
+function engForm(r,key){
+  const e=eng(r);const passed=e.status==="passed";
+  return `<div class="eng" data-eng="${esc(r.id)}" style="margin-top:.6rem">
+    <span class="small">Status</span>
+    <div class="seg"><button type="button" data-st="not_yet" aria-pressed="${!passed}">Not yet passed</button><button type="button" class="pass" data-st="passed" aria-pressed="${passed}">Passed ✓</button></div>
+    <div class="grid2">
+      <div><label class="small" for="et-${key}">Test name</label><input type="text" id="et-${key}" data-e="test" maxlength="40" value="${esc(e.test||"")}" placeholder="e.g. PSU-TEP, TOEIC, IELTS"></div>
+      <div><label class="small" for="es-${key}">Latest score</label><input type="text" id="es-${key}" data-e="score" maxlength="20" value="${esc(e.score||"")}" placeholder="e.g. 55"></div>
+      <div><label class="small" for="eg-${key}">Score needed to pass</label><input type="text" id="eg-${key}" data-e="target" maxlength="20" value="${esc(e.target||"")}" placeholder="e.g. 60"></div>
+      <div><label class="small" for="ed-${key}">Date of latest test</label><input type="date" id="ed-${key}" data-e="date" value="${esc(e.date||"")}"></div>
+      <div><label class="small" for="en-${key}">Next test date (if any)</label><input type="date" id="en-${key}" data-e="next" value="${esc(e.next||"")}"></div>
+    </div>
+    <div class="row" style="margin-top:.8rem"><button class="btn small" data-engsave>Save English result</button><span class="saved" data-engmsg></span></div>
+    ${e.updated?`<p class="hint">Last updated ${fmt(ymd(new Date(e.updated)))}</p>`:""}
+  </div>`;
+}
+const credsFor=r=>r.id===meId?[mePin,isOrg?adminPin:""]:["",adminPin];
+function wireEng(scope,r){
+  scope.querySelectorAll(`[data-eng="${CSS.escape(r.id)}"]`).forEach(d=>{
+    let status=eng(r).status==="passed"?"passed":"not_yet";
+    d.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{status=b.dataset.st;d.querySelectorAll("[data-st]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.st===status))});
+    const msg=d.querySelector("[data-engmsg]");
+    d.querySelector("[data-engsave]").onclick=async()=>{
+      const v={status};d.querySelectorAll("[data-e]").forEach(i=>v[i.dataset.e]=i.value.trim());
+      const [pin,ap]=credsFor(r);msg.textContent="Saving…";writing=true;
+      try{await api("saveEnglish",r.id,pin,v,ap);writing=false;msg.textContent="Saved ✓";document.activeElement&&document.activeElement.blur();await loadState()}
+      catch(e){writing=false;msg.textContent=errText(e)}
+    };
+  });
+}
+function tlEditor(r,key,label){
+  const g=groupsOf(r);
+  return `<details class="tl" data-tl="${esc(r.id)}"><summary>${esc(label)}</summary>
+    <div class="two"><div><label class="small" for="ts-${key}">Start</label><input type="date" id="ts-${key}" data-k="start" value="${esc(startOf(r))}"></div>
+    <div><label class="small" for="td-${key}">Defense day</label><input type="date" id="td-${key}" data-k="defense" value="${esc(defOf(r))}"></div></div>`+
+    g.map((x,gi)=>`<label class="small" for="tg-${key}-${gi}">${esc(x.name)}, one per line</label><textarea id="tg-${key}-${gi}" data-tg="${gi}">${esc(x.items.map(i=>i.name).join("\n"))}</textarea>`).join("")+
+    `<div class="row" style="margin-top:.5rem"><button class="btn small" data-tlsave>Save</button>${Array.isArray(r.groups)&&r.groups.length?`<button class="btn ghost small" data-tlreset>Use default checkpoints</button>`:""}<span class="saved" data-tlmsg></span></div></details>`;
+}
+function wireTl(scope,r){
+  scope.querySelectorAll(`[data-tl="${CSS.escape(r.id)}"]`).forEach(d=>{
+    const msg=d.querySelector("[data-tlmsg]");const [pin,ap]=credsFor(r);
+    d.querySelector("[data-tlsave]").onclick=async()=>{
+      const base=groupsOf(r);
+      const groups=base.map((g,gi)=>{const lines=d.querySelector(`[data-tg="${gi}"]`).value.split("\n").map(x=>x.trim()).filter(Boolean);
+        return {id:g.id,name:g.name,items:lines.map((nm,i)=>({id:g.items[i]?g.items[i].id:g.id+"_"+Math.random().toString(36).slice(2,7),name:nm}))}});
+      const same=JSON.stringify(groups)===JSON.stringify(config.groups);
+      const patch={start:d.querySelector('[data-k="start"]').value||startOf(r),defense:d.querySelector('[data-k="defense"]').value||defOf(r),groups:same?null:groups};
+      msg.textContent="Saving…";writing=true;
+      try{await api("saveTimeline",r.id,pin,patch,ap);msg.textContent="Saved ✓";d.open=false;document.activeElement&&document.activeElement.blur();writing=false;await loadState()}
+      catch(e){writing=false;msg.textContent=errText(e)}
+    };
+    const rs=d.querySelector("[data-tlreset]");
+    if(rs)rs.onclick=async()=>{msg.textContent="Saving…";try{await api("saveTimeline",r.id,pin,{groups:null},ap);d.open=false;await loadState()}catch(e){msg.textContent=errText(e)}};
+  });
+}
+
+function entryHtml(e){
+  return `${e.exp?`<p>🧪 ${esc(e.exp)}</p>`:""}${e.ms?`<p>✍️ ${esc(e.ms)}</p>`:""}${e.next?`<p>➡️ ${esc(e.next)}</p>`:""}${e.stuck?`<div class="stuck">🚧 ${esc(e.stuck)}</div>`:""}`;
+}
+function renderTeam(){
+  $("dayLabel").textContent=feedDay===TODAY?"Today, "+short(feedDay):fmt(feedDay);
+  $("nextDay").disabled=feedDay>=TODAY;
+  if(!loaded)return;
+  if(!runners.length){$("team").innerHTML=`<p class="note">No students yet. Once they join, each one gets a row here.</p>`;$("teamSum").textContent="";return}
+  const ins=runners.filter(r=>hasEntry(entryOf(r,feedDay))).length;
+  const stuck=runners.filter(r=>{const e=entryOf(r,feedDay);return e&&e.stuck}).length;
+  const passed=runners.filter(engPassed).length;
+  $("teamSum").textContent=`${ins} of ${runners.length} checked in${stuck?` · ${stuck} stuck`:""} · English passed: ${passed} of ${runners.length}`;
+  const open=new Set([...$("team").querySelectorAll("details.trow[open]")].map(d=>d.dataset.id));
+  const order=[...runners].sort((a,b)=>{const sa=entryOf(a,feedDay),sb=entryOf(b,feedDay);
+    const ka=(sa&&sa.stuck?0:hasEntry(sa)?1:2),kb=(sb&&sb.stuck?0:hasEntry(sb)?1:2);return ka-kb});
+  $("team").innerHTML=order.map(r=>{
+    const e=entryOf(r,feedDay),has=hasEntry(e),pen=penalty(r),mood=has&&MOODS.find(m=>m[0]===e.mood);
+    const hist=Object.keys(r.log||{}).filter(d=>d!==feedDay&&hasEntry(r.log[d])).sort().reverse().slice(0,10);
+    return `<details class="trow" data-id="${esc(r.id)}" style="--c:${esc(r.color)}">
+      <summary>
+        <span class="nm">${esc(r.name)}${has&&e.stuck?" 🚧":""}</span>
+        <span class="cell ${has?"ok":"no"}">${has?"✓ "+(mood?mood[1].split(" ")[0]+" ":"")+time(e.first||e.at):"💤 Not yet"}<small>${has&&isLate(e,feedDay)?"⏰ late":"check-in"}</small></span>
+        <span class="cell">${doneCount(r)}/${total(r)}<small>🔥 ${streak(r)}-day streak</small></span>
+        <span class="cell ${engPassed(r)?"ok":""}">${engPassed(r)?"✓ Passed":"Not yet"}<small>${esc(eng(r).score?(eng(r).test?eng(r).test+" ":"")+eng(r).score+(eng(r).target&&!engPassed(r)?" / "+eng(r).target:""):"no score yet")}</small></span>
+        <span class="cell">${pen.flag?flagIcon(pen.flag)+" "+pen.pts:"✅ 0"}<small>penalty pts</small></span>
+        <span class="cell">${short(defOf(r))}<small>${Math.max(0,daysTo(defOf(r)))} days</small></span>
+      </summary>
+      <div class="trow-body">
+        <h3 style="font-size:1.1rem;margin-top:.7rem">${feedDay===TODAY?"Today":fmt(feedDay)}</h3>
+        ${has?entryHtml(e):`<p class="note">No check-in for this day.</p>`}
+        ${eng(r).next&&!engPassed(r)?`<p class="hint">🇬🇧 Next English test: ${fmt(eng(r).next)}</p>`:""}
+        <h3 style="font-size:1.1rem;margin-top:1rem">Earlier check-ins</h3>
+        ${hist.length?`<ul class="hist">${hist.map(d=>{const x=r.log[d];return `<li><div class="hd">${fmt(d)}${isLate(x,d)?`<span class="late">⏰ late</span>`:""}</div>${entryHtml(x)}</li>`}).join("")}</ul>`:`<p class="note">Nothing yet.</p>`}
+      </div></details>`}).join("");
+  $("team").querySelectorAll("details.trow").forEach(d=>{if(open.has(d.dataset.id))d.open=true});
+}
+function renderFlags(){
+  const list=runners.map(r=>[r,penalty(r)]).filter(x=>x[1].pts>0||x[1].missed.length).sort((a,b)=>b[1].pts-a[1].pts);
+  const el=$("flags");el.hidden=!list.length;if(!list.length)return;
+  el.innerHTML=`<h3>Flags</h3><p class="note" style="margin:0 0 .4rem">Missed check-ins since each student joined. ${isOrg?"Excuse a day for sickness, conferences, or holidays.":"Only the organizer can excuse a day."}</p>`+
+    list.map(([r,p])=>`<div class="flagrow"><span class="who">${flagIcon(p.flag)||"✅"} ${esc(r.name)}</span><span class="note">${p.pts} point${p.pts===1?"":"s"}</span>`+
+      p.missed.slice(-6).map(m=>`<span class="miss">${short(m.d)}${m.late?" ⏰":""}${isOrg?`<button data-excuse="${esc(r.id)}" data-d="${m.d}">Excuse</button>`:""}</span>`).join("")+`</div>`).join("");
+}
+function renderSettings(){
+  if(!isOrg||$("settings").contains(document.activeElement))return;
+  $("sTitle").value=config.title;$("sStart").value=config.start;$("sDef").value=config.defense;
+  const R=rules();$("rWeekend").checked=!!R.weekends;$("rPct").value=R.penaltyPct;$("rClear").value=R.clearStreak;$("rLate").value=String(R.late);$("rRedAt").value=R.redAt;$("rYText").value=R.yellowText;$("rRText").value=R.redText;
+  $("groupEdit").innerHTML=config.groups.map((g,gi)=>`<label class="small" for="g${gi}" style="${gi?"margin-top:.8rem":""}">Default ${esc(g.name)} checkpoints, one per line</label><textarea id="g${gi}">${esc(g.items.map(i=>i.name).join("\n"))}</textarea>`).join("");
+  const openIds=[...$("roster").querySelectorAll("li>details[open]")].map(d=>d.dataset.rid);
+  $("roster").innerHTML=runners.length?runners.map(r=>`<li><details data-rid="${esc(r.id)}"><summary><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${esc(r.color)};margin-right:.4rem"></span>${esc(r.name)} <span class="note" style="font-weight:400">· ${doneCount(r)}/${total(r)} · 🏁 ${short(defOf(r))}</span></span></summary>
+      ${tlEditor(r,"o"+r.id,"Dates & checkpoints")}
+      <div class="tl"><b>English exam</b>${engForm(r,"o"+r.id)}</div>
+      <div class="row" style="margin-top:.8rem"><button class="btn ghost small" data-resetpin="${esc(r.id)}">Reset PIN</button><button class="btn danger" data-remove="${esc(r.id)}">Remove from race</button></div>
+    </details></li>`).join(""):`<li class="note">Nobody yet.</li>`;
+  $("roster").querySelectorAll("li>details").forEach(d=>{const r=runners.find(x=>x.id===d.dataset.rid);if(openIds.includes(r.id))d.open=true;wireTl(d,r);wireEng(d,r)});
+}
+
+/* ---------- actions ---------- */
+async function join(){
+  const name=$("jName").value.trim(),pin=$("jPin").value.trim(),defense=$("jDef").value||config.defense;
+  if(!name){$("jErr").textContent="Enter your name.";return}
+  if(!/^\d{4}$/.test(pin)){$("jErr").textContent="Your PIN must be 4 digits.";return}
+  const used=new Set(runners.map(r=>r.color));const color=COLORS.find(c=>!used.has(c))||COLORS[runners.length%COLORS.length];
+  $("jBtn").disabled=true;$("jErr").textContent="Joining…";
+  try{const id=await api("join",name,pin,defense,TODAY<config.start?TODAY:config.start,color);
+    meId=id;mePin=pin;store.set("rtd-me",{id,pin});document.activeElement&&document.activeElement.blur();await loadState();
+    const d=document.querySelector('details[data-sub="cp"]');if(d)d.open=true}
+  catch(e){$("jBtn").disabled=false;$("jErr").textContent=errText(e)}
+}
+async function signIn(){
+  const id=$("sWho").value,pin=$("sPin").value.trim();$("sErr").textContent="Checking…";
+  try{await api("verify",id,pin);meId=id;mePin=pin;store.set("rtd-me",{id,pin});document.activeElement&&document.activeElement.blur();renderAll()}
+  catch(e){$("sErr").textContent=errText(e)}
+}
+async function saveLog(){
+  if(writing)return;writing=true;const btn=$("saveLog");btn.disabled=true;$("logMsg").textContent="Saving…";
+  const e={exp:draft.exp.trim(),ms:draft.ms.trim(),next:draft.next.trim(),stuck:draft.stuck.trim(),mood:draft.mood};
+  if(!e.exp&&!e.ms&&!e.next&&!e.stuck&&!e.mood){writing=false;btn.disabled=false;$("logMsg").textContent="Write at least one thing you did today.";return}
+  try{await api("saveLog",meId,mePin,myDay,e,"");draftDay=null;document.activeElement&&document.activeElement.blur();writing=false;
+    await loadState();window.scrollTo(0,0)}
+  catch(err){writing=false;btn.disabled=false;$("logMsg").textContent=errText(err)+" Your text is still here."}
+}
+let cpQueue=Promise.resolve();
+function toggleCp(el,id,val){
+  const r=me();r.done=Object.assign({},r.done);if(val)r.done[id]=true;else delete r.done[id];renderTrack();renderHeader();
+  cpQueue=cpQueue.then(()=>api("setDone",meId,mePin,id,val,"")).catch(e=>{el.checked=!val;alert(errText(e))});
+}
+$("saveSettings").onclick=async()=>{
+  const groups=config.groups.map((g,gi)=>{const lines=$("g"+gi).value.split("\n").map(x=>x.trim()).filter(Boolean);
+    return {id:g.id,name:g.name,items:lines.map((nm,i)=>({id:g.items[i]?g.items[i].id:g.id+"_"+Math.random().toString(36).slice(2,7),name:nm}))}});
+  const num=(v,d,min,max)=>{const n=parseFloat(v);return isFinite(n)?Math.min(max,Math.max(min,n)):d};
+  const R=rules();
+  const rulesNext={weekends:$("rWeekend").checked,penaltyPct:num($("rPct").value,R.penaltyPct,0,20),clearStreak:Math.round(num($("rClear").value,R.clearStreak,1,30)),
+    late:Number($("rLate").value),redAt:num($("rRedAt").value,R.redAt,1,30),yellowText:$("rYText").value.trim()||DEFAULT_RULES.yellowText,redText:$("rRText").value.trim()||DEFAULT_RULES.redText};
+  const next={title:$("sTitle").value.trim()||"Road to Defense",start:$("sStart").value||config.start,defense:$("sDef").value||config.defense,groups,rules:rulesNext};
+  $("setMsg").textContent="Saving…";
+  try{await api("saveConfig",adminPin,next);$("setMsg").textContent="Saved ✓";document.activeElement&&document.activeElement.blur();await loadState()}catch(e){$("setMsg").textContent=errText(e)}
+};
+$("orgBtn").onclick=async()=>{
+  const p=prompt("Organizer PIN");if(!p)return;
+  try{if(await api("checkAdmin",p)){adminPin=p;isOrg=true;try{sessionStorage.setItem("rtd-admin",p)}catch(e){}setTab("team");renderAll()}else alert("Wrong organizer PIN.")}
+  catch(e){alert(errText(e))}
+};
+$("orgOut").onclick=()=>{adminPin=null;isOrg=false;try{sessionStorage.removeItem("rtd-admin")}catch(e){}setTab("race");renderAll()};
+$("roster").addEventListener("click",async e=>{
+  const rmB=e.target.closest("[data-remove]"),pinB=e.target.closest("[data-resetpin]");
+  if(rmB){const r=runners.find(x=>x.id===rmB.dataset.remove);if(!r||!confirm("Remove "+r.name+" from the race? Their logs will be deleted."))return;
+    try{await api("removeRunner",adminPin,r.id);await loadState()}catch(err){alert(errText(err))}}
+  if(pinB){const r=runners.find(x=>x.id===pinB.dataset.resetpin);const np=prompt("New 4-digit PIN for "+r.name);if(!np)return;
+    try{await api("resetPin",adminPin,r.id,np.trim());alert("PIN changed. Tell "+r.name+" their new PIN.")}catch(err){alert(errText(err))}}
+});
+$("flags").addEventListener("click",async e=>{const b=e.target.closest("[data-excuse]");if(!b||!isOrg)return;b.disabled=true;
+  try{await api("excuse",adminPin,b.dataset.excuse,b.dataset.d);await loadState()}catch(err){b.disabled=false;alert(errText(err))}});
+$("prevDay").onclick=()=>{feedDay=addDays(feedDay,-1);renderTeam()};
+$("nextDay").onclick=()=>{if(feedDay<TODAY){feedDay=addDays(feedDay,1);renderTeam()}};
+
+/* ---------- boot ---------- */
+setTab(isOrg?"team":"me",true);tab=null;
+renderHeader();renderTrack();
+loadState().catch(e=>{$("mine").innerHTML=`<div class="panel"><p class="err">Couldn’t load the race: ${esc(errText(e))}. Reload the page.</p></div>`});
+setInterval(()=>{if(!busy())loadState().catch(()=>{})},60000);
+})();
+</script>
+<div id="install" role="dialog" aria-label="Install the app" style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);border-radius:14px;padding:.75rem 2.6rem .75rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.95rem;display:none">
+  <button id="instX" aria-label="Close" style="position:absolute;top:.4rem;right:.5rem;background:none;border:0;color:inherit;font-size:1.3rem;cursor:pointer">×</button><div id="instText"></div></div>
+<script>
+(function(){
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const box=document.getElementById("install"),txt=document.getElementById("instText");
+  let hide=false;try{hide=localStorage.getItem("cabisea-hide-install")==="1"}catch(e){}
+  document.getElementById("instX").onclick=()=>{box.style.display="none";try{localStorage.setItem("cabisea-hide-install","1")}catch(e){}};
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inAppBrowser=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(standalone||hide)return;
+    txt.innerHTML='<b>Install CABI-SEA on your phone</b><br><button id="instGo" style="margin-top:.5rem;background:#4C8C4A;color:#fff;border:0;border-radius:8px;padding:.5rem 1rem;font-weight:600">Install app</button>';
+    box.style.display="block";document.getElementById("instGo").onclick=()=>{box.style.display="none";e.prompt()}});
+  if(!standalone&&!hide){
+    if(inAppBrowser){txt.innerHTML='<b>Open in Safari or Chrome to install</b><br>Tap the ⋯ menu → Open in browser.';box.style.display="block"}
+    else if(ios){txt.innerHTML='<b>Install CABI-SEA on your iPhone</b><br>Tap Share ⬆︎ → Add to Home Screen.';box.style.display="block"}}
+  addEventListener("appinstalled",()=>box.style.display="none");
+  if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 })();
 </script>
 </body>
