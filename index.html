@@ -318,7 +318,7 @@ const TODAY=ymd(new Date());
 
 /* ---------- server ---------- */
 /* ===== Your Google Apps Script web app (the Google Sheet behind the race) ===== */
-const API_URL="https://script.google.com/macros/s/AKfycbx3_pta1eAG9KZrtctrxWWRabNXI5GTJldljs9K9JsZUcsn3xdSSFU7UmpqDYYbKuXWBA/exec";
+const API_URL="https://script.google.com/macros/s/AKfycbwqwWflS7Joxtd2s5CQjKha3-3YswwnoaP1OsuxtXiAH6jXcHOmujyfuffaTgs2NETwKQ/exec";
 const api=(fn,...a)=>fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args:a}),redirect:"follow"})
   .catch(()=>{throw new Error(navigator.onLine?"Couldn’t reach the server. Try again.":"No internet connection.")})
   .then(r=>r.text()).then(t=>{let j;try{j=JSON.parse(t)}catch(e){throw new Error("The server needs updating (organizer: redeploy the Apps Script).")}if(!j.ok)throw new Error(j.error||"Something went wrong.");return j.result});
