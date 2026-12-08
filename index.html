@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CABI-SEA Student Progress</title>
+<meta name="description" content="Daily check-ins and the race to defense for CABI-SEA students.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#4C8C4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CABI-SEA">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root{--green:#4C8C4A;--bg:#F3F6F2;--ink:#18221F;--muted:#5E6B66}
+  @media (prefers-color-scheme:dark){:root{--bg:#111716;--ink:#E8EEEA;--muted:#9AA8A2}}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+  #frameWrap{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  iframe{display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
+  iframe.ready{opacity:1}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:1.5rem}
+  #splash img{width:96px;height:96px;border-radius:22px}
+  #splash h1{margin:0;font-size:1.4rem}
+  #splash p{margin:0;color:var(--muted)}
+  .spin{width:28px;height:28px;border:3px solid rgba(0,0,0,.12);border-top-color:var(--green);border-radius:50%;animation:s 0.9s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  #splash.hide{display:none}
+  #install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--ink);color:var(--bg);
+    border-radius:14px;padding:.75rem 2.6rem .75rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.95rem;display:none}
+  #install b{display:block;margin-bottom:.15rem}
+  #install button.x{position:absolute;top:.4rem;right:.5rem;background:none;border:0;color:inherit;font-size:1.3rem;cursor:pointer;padding:.2rem .4rem}
+  #install button.go{margin-top:.5rem;background:var(--green);color:#fff;border:0;border-radius:8px;padding:.5rem 1rem;font-weight:600;font-size:.95rem;cursor:pointer}
+  #offline{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:6;background:#C2410C;color:#fff;
+    border-radius:999px;padding:.35rem .9rem;font-size:.9rem;display:none}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <h1>CABI-SEA Student Progress</h1>
+  <div class="spin" aria-hidden="true"></div>
+  <p id="splashMsg">Loading the race…</p>
+</div>
+<div id="frameWrap"><iframe id="app" title="CABI-SEA Student Progress" allow="clipboard-write"></iframe></div>
+<div id="offline" role="status">You’re offline. Check-ins need internet.</div>
+<div id="install" role="dialog" aria-label="Install the app">
+  <button class="x" id="instX" aria-label="Close">×</button>
+  <div id="instText"></div>
+</div>
+
+<script>
+/* ===== The Google Apps Script web app this app opens ===== */
+const APP_URL = "https://script.google.com/macros/s/AKfycbx3_pta1eAG9KZrtctrxWWRabNXI5GTJldljs9K9JsZUcsn3xdSSFU7UmpqDYYbKuXWBA/exec";
+
+(function(){
+  const frame=document.getElementById("app"), splash=document.getElementById("splash");
+  const KEY="cabisea-me";
+  const get=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+  const set=v=>{try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}};
+
+  // The race page asks the app to remember who is logged in on this phone,
+  // because browsers often block storage inside embedded pages.
+  window.addEventListener("message",e=>{
+    if(!/(^|\.)googleusercontent\.com$|(^|\.)google\.com$/.test(new URL(e.origin).hostname))return;
+    const d=e.data||{};
+    if(d.type==="rtd-hello"&&e.source){e.source.postMessage({type:"rtd-me",me:get()},e.origin);}
+    if(d.type==="rtd-save"){set(d.me&&d.me.id?{id:String(d.me.id),pin:String(d.me.pin||"")}:null);}
+  });
+
+  let shown=false;
+  const show=()=>{if(shown)return;shown=true;frame.classList.add("ready");splash.classList.add("hide")};
+  frame.addEventListener("load",()=>setTimeout(show,600));
+  setTimeout(()=>{if(!shown)document.getElementById("splashMsg").textContent="Still loading… check your internet connection."},12000);
+  frame.src=APP_URL;
+
+  // offline notice
+  const off=document.getElementById("offline");
+  const upd=()=>{off.style.display=navigator.onLine?"none":"block"};
+  window.addEventListener("online",()=>{upd();if(!shown)location.reload()});window.addEventListener("offline",upd);upd();
+
+  // install helper
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  const box=document.getElementById("install"),txt=document.getElementById("instText");
+  let dismissed=false;try{dismissed=localStorage.getItem("cabisea-hide-install")==="1"}catch(e){}
+  document.getElementById("instX").onclick=()=>{box.style.display="none";try{localStorage.setItem("cabisea-hide-install","1")}catch(e){}};
+  const ua=navigator.userAgent;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const inApp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+  let deferred=null;
+  window.addEventListener("beforeinstallprompt",e=>{
+    e.preventDefault();deferred=e;
+    if(standalone||dismissed)return;
+    txt.innerHTML='<b>Install CABI-SEA on your phone</b>Open it from your home screen like any app.<br><button class="go" id="instGo">Install app</button>';
+    box.style.display="block";
+    document.getElementById("instGo").onclick=async()=>{box.style.display="none";deferred.prompt();await deferred.userChoice;deferred=null};
+  });
+  if(!standalone&&!dismissed){
+    if(inApp){txt.innerHTML='<b>Open in your browser to install</b>Tap ⋯ or the menu, then <b style="display:inline">Open in Safari / Chrome</b>.';box.style.display="block"}
+    else if(ios){txt.innerHTML='<b>Install CABI-SEA on your iPhone</b>Tap the Share button <span aria-hidden="true">⬆︎</span>, then <b style="display:inline">Add to Home Screen</b>.';box.style.display="block"}
+  }
+  window.addEventListener("appinstalled",()=>{box.style.display="none"});
+
+  if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+})();
+</script>
+</body>
+</html>
